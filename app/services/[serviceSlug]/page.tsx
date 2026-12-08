@@ -4,14 +4,15 @@ import { siteConfig } from '@/data/site';
 import ServiceClient from './ClientPage';
 
 interface Props {
-  params: { serviceSlug: string };
+  params: Promise<{ serviceSlug: string }>;
 }
 
 export function generateStaticParams() {
   return getAllServiceSlugs().map(slug => ({ serviceSlug: slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const service = getServiceBySlug(params.serviceSlug);
   if (!service) return { title: 'Not Found' };
 
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function Page({ params }: Props) {
+export default async function Page({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   return <ServiceClient params={params} />;
 }

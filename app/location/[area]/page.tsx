@@ -4,14 +4,15 @@ import { siteConfig } from '@/data/site';
 import AreaClient from './ClientPage';
 
 interface Props {
-  params: { area: string };
+  params: Promise<{ area: string }>;
 }
 
 export function generateStaticParams() {
   return Object.keys(areaContent).map(slug => ({ area: slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const area = getAreaContent(params.area);
   if (!area) return { title: 'Not Found' };
 
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function Page({ params }: Props) {
+export default async function Page({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   return <AreaClient params={params} />;
 }
